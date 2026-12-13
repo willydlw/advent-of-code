@@ -1,6 +1,6 @@
 /*  Puzzle 1 answers
         test.txt:   186276
-        input.txt   273992372
+        input.txt:  273992372
 
     Puzzle 2 answers 
         test.txt:   193050 
@@ -8,22 +8,30 @@
 */
 
 #include <stdio.h>
-#include <stddef.h>
+#include <stdbool.h>
+#include <limits.h>
 
-#define MAX_ID 1000
+#define MAX_ID          1000
+#define MOST_COMMON     3
+#define LEAST_COMMON    3
 
-/*  Parameters
+/*  Description: finds the maximum positive value in idFrequency 
+    and returns its array index.
+
+    Parameters
         idFrequency: 
             array containing the frequency count of ID number 
             array index is the ID number
             array value is the frequency count 
-            All array values >= 0. A zero value means this ID was not
-            present in the input list.
 
         n: length of idFrequency array
 
     Assumptions: 
-        arr: not NULL. All array values >= 0
+        idFrequency: 
+            Not NULL. 
+            At least one element is positive (or >= 0) so negated 
+            entries are ignored.
+
         n >= 1
 
     Returns index location of maximum value stored in array.
@@ -44,39 +52,43 @@ int find_max_index(const int *idFrequency, int n){
     return maxidx;
 }
 
-/*  Parameters
+/*  Description: finds the minimum positive value in idFrequency 
+    and returns its array index.
+    
+    Parameters
         idFrequency: 
             array containing the frequency count of ID number 
             array index is the ID number
             array value is the frequency count 
-            All array values >= 0. A zero value means this ID was not
-            present in the input list.
 
         n: length of idFrequency array
 
     Assumptions: 
-        arr: not NULL. All array values >= 0
+        idFrequency: 
+            Not NULL.
+            At least one element is positive (or >= 0) so negated 
+            entries are ignored.
         n >= 1
 
     Returns index location of the minimum value stored in array. 
 
     A frequency count of zero means the ID was not in the input list and 
-    zeros will not be considered minimum values. The function will only 
-    return a zero value if all array elements have zero values.
+    a zero will not be considered a minimum value. The function will return 
+    index 0 if the entire frequency array contains all zeros.
     
     If more than one array location has the same minimum value, the index
     of the first one found is returned.
 */
 
 int find_min_index(const int *idFrequency, int n){
-    int minidx = find_max_index(idFrequency, n);
-    int minval = idFrequency[minidx];
+    int minidx = 0;
+    int minval = INT_MAX;
 
     /*  The array will contain zeros where no ID values were counted. 
         We don't want to count a zero as a min frequency.
     */
     for(int i = 0; i < n; i++){
-        if(idFrequency[i] != 0 && idFrequency[i] < minval){
+        if(idFrequency[i] > 0 && idFrequency[i] < minval){
             minval = idFrequency[i];
             minidx = i;
         }
@@ -86,48 +98,38 @@ int find_min_index(const int *idFrequency, int n){
 }
 
 
-/*  Parameters:
-        source: input source of values to be copied to destination
-        destination: output array 
-        n: array length 
+/*  Description: Find the product of the MOST_COMMON IDs  
 
-    Assumptions:
-        destination: not NULL
-        source: not NULL
-        destination and source are length n 
-        n >= 1
-*/
-void copy_array(int *destination, const int* source, int n){
-    for(int i = 0; i < n; i++){
-        destination[i] = source[i];
-    }
-}
-
-
-/*  Parameters:
-        idFrequency: idFrequency count of IDs 
+    Parameters:
+        idFrequency: frequency count of IDs 
         n: length of idFrequency array 
-        numMostCommon: number of most common IDs (e.g. 3 - find three most common)
 
     Assumptions:
         idFrequency not NULL. Zero count means ID was not in original input list.
         n >= 1
-        numMostCommon >= 1 and <= n 
+        MOST_COMMON >= 1 and <= n 
 */
-long puzzle01(const int *idFrequency, int n, int numMostCommon){
-    // make temporary array copy to avoid changing the original frequency
-    // count as we will destroy some of its values when numMostCommon > 1.
-    int temp[n];
-    copy_array(temp, idFrequency, n);
-
+long puzzle01(int *idFrequency, int n){
+    int negated[MOST_COMMON] = {0};        
+    
     // Find product of most common IDs
-    int product = 1;
-    for(int i = 0; i < numMostCommon; i++){
-        int maxidx = find_max_index(temp, n);
-        product *= maxidx;
+    printf("\nMost Common IDs\n");
+    long product = 1;
+    for(int i = 0; i < MOST_COMMON; i++){
+        int maxIdx = find_max_index(idFrequency, n);
 
-        // zero out count to avoid finding same number as max value
-        temp[maxidx] = 0;
+        printf("i: %d, maxIdx: %d\n", i, maxIdx);
+
+        product *= (long)maxIdx;
+
+        // negate the count of largest found to avoid counting it again as max
+        idFrequency[maxIdx] *= -1;
+        negated[i] = maxIdx;
+    }
+
+    // reverse the negated values to maintain the original frequency counts
+    for(int i = 0; i < MOST_COMMON; i++){
+        idFrequency[negated[i]] *= -1;
     }
 
     return product;
@@ -135,49 +137,67 @@ long puzzle01(const int *idFrequency, int n, int numMostCommon){
 
 
 
-/*  Parameters:
-        idFrequency: idFrequency count of IDs 
+/*  Description: Find the product of the LEAST_COMMON IDs  
+
+    Parameters:
+        idFrequency: frequency count of IDs 
         n: length of idFrequency array 
-        numLeastCommon: number of least common IDs (e.g. 3 - find three least common)
 
     Assumptions:
         idFrequency not NULL. Zero count means ID was not in original input list.
         n >= 1
-        numMostCommon >= 1 and <= n 
+        LEAST_COMMON >= 1 and <= n 
 */
-long puzzle02(const int *idFrequency, int n, int numLeastCommon){
-    int temp[n];
-    copy_array(temp, idFrequency, n);
+long puzzle02(int *idFrequency, int n){
+    int negated[LEAST_COMMON] = {0};        // track the idFrequency indices negated
 
-    int product = 1;
-    for(int i = 0; i < numLeastCommon; i++){
-        int minidx = find_min_index(temp, n);
-        product *= minidx;
-        temp[minidx] = 0;       // zero this so we don't find same min again
+    printf("\nLeast Common IDs\n");
+
+    long product = 1;
+    for(int i = 0; i < LEAST_COMMON; i++){
+        int minIdx = find_min_index(idFrequency, n);
+        printf("i: %d, minIdx: %d\n", i, minIdx);
+
+        product *= (long)minIdx;
+        idFrequency[minIdx] *= -1;       // negate this so we don't find same min again
+        negated[i] = minIdx;
+    }
+
+
+    // reverse the negated values 
+    for(int i = 0; i < LEAST_COMMON; i++){
+        idFrequency[negated[i]] *= -1;
     }
 
     return product;
 }
 
+/*  Description: 
+        Opens and reads integers from input file.  
+        Fills idFrequency with ID counts.
 
-// Assumption: argv[1] is input file name
-int main(int argc, char **argv)
-{
-    if(argc < 2){
-        printf("Usage: %s <filename>\n", argv[0]);
-        return 1;
-    }
+    Parameters:
+        filename: name of file containing ID input
+        idFrequency: output array of size MAX_ID mapping each ID (index) to its count value
 
-    FILE *fptr = fopen(argv[1], "r");
+    Requirements:
+        Input file should contain whitespace separated integer data.
+        idFrequency must be non-NULL with all elements initialized to zero.
+
+    Returns true when all integers have been read and counted.
+    Returns false for any file read errors.
+*/
+bool read_file(const char* filename, int* idFrequency){
+
+    FILE *fptr = fopen(filename, "r");
     if(fptr == NULL){
-        printf("[ERROR] opening file: %s\n", argv[1]);
-        return 1;
+        fprintf(stderr, "[ERROR] opening file: %s\n", filename);
+        return false;
     }
 
-    int idFrequency[MAX_ID] = {0};
     int id;
     while((fscanf(fptr, "%d", &id) == 1)){
-        if(id < MAX_ID){
+        if(id >= 0 && id < MAX_ID){
             idFrequency[id]++;
         }
         else{
@@ -185,13 +205,40 @@ int main(int argc, char **argv)
         }
     }
 
+    if(!feof(fptr)){
+        fprintf(stderr, "[ERROR] EOF not reached\n");
+        fclose(fptr);
+        return false;
+    }
+
+    fclose(fptr);
+    return true;
+}
+
+
+// Assumption: argv[1] is input file name
+int main(int argc, char **argv)
+{
+    int idFrequency[MAX_ID] = {0};
+
+    if(argc < 2){
+        printf("Usage: %s <filename>\n", argv[0]);
+        return 1;
+    }
+
+    if(!read_file(argv[1], idFrequency)){
+        fprintf(stderr, "[ERROR] terminating due to file read error\n");
+        return 1;
+    }
+
+
     // Find product of 3 most common ids
-    long product1 = puzzle01(idFrequency, MAX_ID, 3);
+    long product1 = puzzle01(idFrequency, MAX_ID);
 
     // Find product of 3 least common ids 
-    long product2 = puzzle02(idFrequency, MAX_ID, 3);
+    long product2 = puzzle02(idFrequency, MAX_ID);
 
-    printf("Puzzle 1: %ld\n", product1);
+    printf("\nPuzzle 1: %ld\n", product1);
     printf("Puzzle 2: %ld\n", product2);
 
     return 0;
