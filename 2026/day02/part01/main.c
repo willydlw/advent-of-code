@@ -1,10 +1,9 @@
 /*
-    Part 2
-        test 1: 32
-        test 2: 33
-        test 3: 55 
-        test 4: 103
-        input : ?
+    Part 1
+        test 1: 11
+        test 2: 30
+        test 3: 35 
+        input : 3743
 */
 
 #include <stdio.h>
