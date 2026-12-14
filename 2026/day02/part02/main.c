@@ -101,7 +101,7 @@ int main(int argc, char **argv)
 
                 // use all cycles of current to current 
                 if(frequency[current] > 0){
-                    total2 += frequency[current] * 6;
+                    total2 += frequency[current] * COLOR_COUNT;
                     waypointCount -= frequency[current];
                     frequency[current] = 0;
                 }
